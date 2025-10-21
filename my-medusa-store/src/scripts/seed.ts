@@ -363,20 +363,60 @@ export default async function seedDemoData({ container }: ExecArgs) {
     input: {
       product_categories: [
         {
-          name: "Shirts",
+          name: "Televisions",
+          handle: "televisions",
           is_active: true,
+          metadata: {
+            image: "/images/categories/categories-01.png",
+          },
         },
         {
-          name: "Sweatshirts",
+          name: "Laptop & PC",
+          handle: "laptop-pc",
           is_active: true,
+          metadata: {
+            image: "/images/categories/categories-02.png",
+          },
         },
         {
-          name: "Pants",
+          name: "Mobile & Tablets",
+          handle: "mobile-tablets",
           is_active: true,
+          metadata: {
+            image: "/images/categories/categories-03.png",
+          },
         },
         {
-          name: "Merch",
+          name: "Games & Videos",
+          handle: "games-videos",
           is_active: true,
+          metadata: {
+            image: "/images/categories/categories-04.png",
+          },
+        },
+        {
+          name: "Home Appliances",
+          handle: "home-appliances",
+          is_active: true,
+          metadata: {
+            image: "/images/categories/categories-05.png",
+          },
+        },
+        {
+          name: "Health & Sports",
+          handle: "health-sports",
+          is_active: true,
+          metadata: {
+            image: "/images/categories/categories-06.png",
+          },
+        },
+        {
+          name: "Watches",
+          handle: "watches",
+          is_active: true,
+          metadata: {
+            image: "/images/categories/categories-07.png",
+          },
         },
       ],
     },
@@ -388,7 +428,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
         {
           title: "Medusa T-Shirt",
           category_ids: [
-            categoryResult.find((cat) => cat.name === "Shirts")!.id,
+            categoryResult.find((cat) => cat.name === "Games & Videos")!.id,
           ],
           description:
             "Reimagine the feeling of a classic T-shirt. With our cotton T-shirts, everyday essentials no longer have to be ordinary.",
@@ -575,7 +615,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
         {
           title: "Medusa Sweatshirt",
           category_ids: [
-            categoryResult.find((cat) => cat.name === "Sweatshirts")!.id,
+            categoryResult.find((cat) => cat.name === "Home Appliances")!.id,
           ],
           description:
             "Reimagine the feeling of a classic sweatshirt. With our cotton sweatshirt, everyday essentials no longer have to be ordinary.",
@@ -676,7 +716,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
         {
           title: "Medusa Sweatpants",
           category_ids: [
-            categoryResult.find((cat) => cat.name === "Pants")!.id,
+            categoryResult.find((cat) => cat.name === "Mobile & Tablets")!.id,
           ],
           description:
             "Reimagine the feeling of classic sweatpants. With our cotton sweatpants, everyday essentials no longer have to be ordinary.",
@@ -777,7 +817,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
         {
           title: "Medusa Shorts",
           category_ids: [
-            categoryResult.find((cat) => cat.name === "Merch")!.id,
+            categoryResult.find((cat) => cat.name === "Watches")!.id,
           ],
           description:
             "Reimagine the feeling of classic shorts. With our cotton shorts, everyday essentials no longer have to be ordinary.",

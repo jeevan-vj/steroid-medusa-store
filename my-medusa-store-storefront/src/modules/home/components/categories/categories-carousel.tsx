@@ -3,6 +3,7 @@
 import { Swiper, SwiperSlide } from "swiper/react"
 import { useCallback, useRef } from "react"
 import { HttpTypes } from "@medusajs/types"
+import { Navigation } from "swiper/modules"
 
 // Import Swiper styles
 import "swiper/css/navigation"
@@ -117,16 +118,29 @@ const CategoriesCarousel = ({ categories }: CategoriesCarouselProps) => {
           <Swiper
             ref={sliderRef}
             slidesPerView={6}
+            spaceBetween={40}
             breakpoints={{
               0: {
                 slidesPerView: 2,
+                spaceBetween: 30,
+              },
+              640: {
+                slidesPerView: 3,
+                spaceBetween: 35,
               },
               1000: {
                 slidesPerView: 4,
+                spaceBetween: 40,
               },
               1200: {
                 slidesPerView: 6,
+                spaceBetween: 40,
               },
+            }}
+            modules={[Navigation]}
+            navigation={{
+              prevEl: ".swiper-button-prev",
+              nextEl: ".swiper-button-next",
             }}
           >
             {categories.map((category, key) => (

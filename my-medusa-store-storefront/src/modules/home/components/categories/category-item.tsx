@@ -6,14 +6,20 @@ type CategoryItemProps = {
   category: HttpTypes.StoreProductCategory
 }
 
-// Map category names to image files
+// Map category names to image files (matching reference site)
 const categoryImageMap: Record<string, string> = {
-  "pants": "/images/categories/categories-02.png",
-  "shirts": "/images/categories/categories-03.png",
-  "sweatshirts": "/images/categories/categories-05.png",
-  "merch": "/images/categories/categories-04.png",
-  "shorts": "/images/categories/categories-06.png",
-  "hoodies": "/images/categories/categories-07.png",
+  "televisions": "/images/categories/categories-01.png",
+  "laptop-pc": "/images/categories/categories-02.png",
+  "laptop & pc": "/images/categories/categories-02.png",
+  "mobile-tablets": "/images/categories/categories-03.png",
+  "mobile & tablets": "/images/categories/categories-03.png",
+  "games-videos": "/images/categories/categories-04.png",
+  "games & videos": "/images/categories/categories-04.png",
+  "home-appliances": "/images/categories/categories-05.png",
+  "home appliances": "/images/categories/categories-05.png",
+  "health-sports": "/images/categories/categories-06.png",
+  "health & sports": "/images/categories/categories-06.png",
+  "watches": "/images/categories/categories-07.png",
 }
 
 const CategoryItem = ({ category }: CategoryItemProps) => {
@@ -25,17 +31,13 @@ const CategoryItem = ({ category }: CategoryItemProps) => {
     "/images/categories/categories-01.png"
 
   return (
-    <LocalizedClientLink
-      href={`/categories/${category.handle}`}
-      className="group flex flex-col items-center"
-    >
-      <div className="max-w-[130px] w-full bg-[#F2F3F8] h-32.5 rounded-full flex items-center justify-center mb-4">
+    <LocalizedClientLink href={`/categories/${category.handle}`} className="group flex flex-col items-center">
+      <div className="w-44 h-44 bg-[#F2F3F8] rounded-full flex items-center justify-center mb-4">
         <Image
           src={categoryImage}
           alt={category.name}
-          width={82}
-          height={62}
-          className="object-contain"
+          width={100}
+          height={80}
         />
       </div>
 
