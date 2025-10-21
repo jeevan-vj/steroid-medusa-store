@@ -119,4 +119,17 @@
   .text-3xl-semi {
     @apply text-[32px] leading-[44px] font-semibold;
   }
+
+  /* Hero carousel styles */
+  .hero-carousel .swiper-pagination-bullet {
+    @apply h-1 w-4 rounded-[11px] bg-[#DDD];
+  }
+
+  .hero-carousel .swiper-pagination-bullet-active {
+    @apply w-5.5 bg-blue;
+  }
+
+  .hero-carousel .swiper-pagination {
+    @apply xl:!bottom-5;
+  }
 }
