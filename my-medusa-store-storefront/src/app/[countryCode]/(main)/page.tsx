@@ -1,14 +1,17 @@
 import { Metadata } from "next"
 
-import FeaturedProducts from "@modules/home/components/featured-products"
 import Hero from "@modules/home/components/hero"
+import Categories from "@modules/home/components/categories"
+import NewArrivals from "@modules/home/components/new-arrivals"
+import BestSellers from "@modules/home/components/best-sellers"
+import FeaturedProducts from "@modules/home/components/featured-products"
 import { listCollections } from "@lib/data/collections"
 import { getRegion } from "@lib/data/regions"
 
 export const metadata: Metadata = {
-  title: "Medusa Next.js Starter Template",
+  title: "Your Store - Premium Products & Great Deals",
   description:
-    "A performant frontend ecommerce starter template with Next.js 15 and Medusa.",
+    "Discover amazing products at great prices. Shop the latest trends and exclusive deals with fast delivery and secure payment.",
 }
 
 export default async function Home(props: {
@@ -24,18 +27,23 @@ export default async function Home(props: {
     fields: "id, handle, title",
   })
 
-  if (!collections || !region) {
+  if (!region) {
     return null
   }
 
   return (
     <>
       <Hero />
-      <div className="py-12">
-        <ul className="flex flex-col gap-x-6">
-          <FeaturedProducts collections={collections} region={region} />
-        </ul>
-      </div>
+      <Categories />
+      <NewArrivals region={region} countryCode={countryCode} />
+      <BestSellers region={region} countryCode={countryCode} />
+      {collections && collections.length > 0 && (
+        <div className="py-12 bg-gray-1">
+          <ul className="flex flex-col gap-x-6">
+            <FeaturedProducts collections={collections} region={region} />
+          </ul>
+        </div>
+      )}
     </>
   )
 }
