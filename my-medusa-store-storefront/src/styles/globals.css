@@ -10,6 +10,18 @@
   body {
     @apply font-normal text-base text-dark-3 relative z-0;
   }
+
+  /* Ensure header is always on top */
+  header {
+    z-index: 99999 !important;
+    position: fixed !important;
+  }
+
+  /* Ensure main content sections don't overlap header */
+  main section {
+    position: relative;
+    z-index: 1;
+  }
 }
 
 @layer utilities {

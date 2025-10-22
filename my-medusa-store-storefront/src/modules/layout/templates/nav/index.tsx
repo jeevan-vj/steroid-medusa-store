@@ -6,12 +6,16 @@ import LocalizedClientLink from "@modules/common/components/localized-client-lin
 import CartButton from "@modules/layout/components/cart-button"
 import SideMenu from "@modules/layout/components/side-menu"
 import Dropdown from "@modules/layout/components/dropdown-menu"
+import NavWrapper from "@modules/layout/components/nav-wrapper"
 
 export default async function Nav() {
   const regions = await listRegions().then((regions: StoreRegion[]) => regions)
   const { collections } = await listCollections({
     fields: "id, handle, title",
   })
+
+  console.log('Nav regions:', regions)
+  console.log('Nav collections:', collections)
 
   const pagesMenu = {
     title: "Pages",
@@ -36,15 +40,18 @@ export default async function Nav() {
   }
 
   return (
-    <header className="fixed left-0 top-0 w-full z-9999 bg-white shadow transition-all ease-in-out duration-300">
+    <header className="fixed left-0 top-0 w-full z-[99999] bg-white shadow transition-all ease-in-out duration-300" style={{ zIndex: 99999 }}>
       <div className="max-w-[1170px] mx-auto px-4 sm:px-7.5 xl:px-0">
         {/* Header Top */}
         <div className="flex flex-col lg:flex-row gap-5 items-end lg:items-center xl:justify-between ease-out duration-200 py-4">
-          {/* Logo */}
+          {/* Logo and Search */}
           <div className="xl:w-auto flex-col sm:flex-row w-full flex sm:justify-between sm:items-center gap-5">
             <LocalizedClientLink className="flex-shrink-0" href="/">
-              <span className="font-bold text-2xl text-dark">Your Store</span>
+              <span className="font-bold text-2xl text-dark">Steroid Hub</span>
             </LocalizedClientLink>
+            
+            {/* Search Input */}
+            <NavWrapper regions={regions} />
           </div>
 
           {/* Header Right */}
@@ -91,7 +98,8 @@ export default async function Nav() {
                 </Suspense>
               </div>
 
-              <div className="xl:hidden">
+              <div className="xl:hidden flex items-center gap-3">
+                <NavWrapper regions={regions} />
                 <SideMenu regions={regions} />
               </div>
             </div>
