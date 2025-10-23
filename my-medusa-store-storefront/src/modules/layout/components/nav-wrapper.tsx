@@ -28,7 +28,7 @@ export default function NavWrapper({ regions }: NavWrapperProps) {
         <SearchInput />
       </div>
 
-      {/* Mobile Search Button */}
+      {/* Mobile Search Button - Icon Only */}
       <div className="lg:hidden">
         <MobileSearchButton />
       </div>

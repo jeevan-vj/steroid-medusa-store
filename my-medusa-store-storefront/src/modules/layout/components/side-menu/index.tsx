@@ -7,6 +7,7 @@ import { Fragment } from "react"
 
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import CountrySelect from "../country-select"
+import HamburgerIcon from "@modules/common/icons/hamburger"
 import { HttpTypes } from "@medusajs/types"
 
 const SideMenuItems = {
@@ -28,9 +29,14 @@ const SideMenu = ({ regions }: { regions: HttpTypes.StoreRegion[] | null }) => {
               <div className="relative flex h-full">
                 <Popover.Button
                   data-testid="nav-menu-button"
-                  className="relative h-full flex items-center transition-all ease-out duration-200 focus:outline-none hover:text-ui-fg-base"
+                  className="relative h-full flex items-center p-2 hover:bg-gray-100 rounded-lg transition-all ease-out duration-200 focus:outline-none hover:text-ui-fg-base"
+                  aria-label="Menu"
                 >
-                  Menu
+                  <HamburgerIcon className="w-6 h-6 text-gray-700" />
+                  {/* Show text on larger screens */}
+                  <span className="hidden sm:inline-block ml-2 text-sm font-medium text-gray-700">
+                    Menu
+                  </span>
                 </Popover.Button>
               </div>
 
@@ -50,7 +56,12 @@ const SideMenu = ({ regions }: { regions: HttpTypes.StoreRegion[] | null }) => {
                     className="flex flex-col h-full bg-[rgba(3,7,18,0.5)] rounded-rounded justify-between p-6"
                   >
                     <div className="flex justify-end" id="xmark">
-                      <button data-testid="close-menu-button" onClick={close}>
+                      <button 
+                        data-testid="close-menu-button" 
+                        onClick={close}
+                        aria-label="Close menu"
+                        title="Close menu"
+                      >
                         <XMark />
                       </button>
                     </div>

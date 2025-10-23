@@ -18,11 +18,11 @@ const MobileSearchButtonGlobal: React.FC = () => {
   return (
     <button 
       onClick={handleSearchClick}
-      className="p-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl transition-all duration-200 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 shadow-lg hover:shadow-xl"
+      className="p-2 hover:bg-gray-100 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
       aria-label="Search"
     >
       <svg
-        className="w-5 h-5"
+        className="w-6 h-6 text-gray-700"
         fill="none"
         stroke="currentColor"
         viewBox="0 0 24 24"

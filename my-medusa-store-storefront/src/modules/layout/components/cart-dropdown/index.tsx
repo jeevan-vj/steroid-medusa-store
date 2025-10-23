@@ -14,6 +14,8 @@ import LineItemOptions from "@modules/common/components/line-item-options"
 import LineItemPrice from "@modules/common/components/line-item-price"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import Thumbnail from "@modules/products/components/thumbnail"
+import ShoppingBagIcon from "@modules/common/icons/shopping-bag"
+import CartBadge from "@modules/common/components/cart-badge"
 import { usePathname } from "next/navigation"
 import { Fragment, useEffect, useRef, useState } from "react"
 
@@ -83,10 +85,18 @@ const CartDropdown = ({
       <Popover className="relative h-full">
         <PopoverButton className="h-full">
           <LocalizedClientLink
-            className="hover:text-ui-fg-base transition-all duration-200 hover:scale-105"
+            className="relative p-2 hover:bg-gray-100 rounded-lg transition-all duration-200 hover:scale-105"
             href="/cart"
             data-testid="nav-cart-link"
-          >{`Cart (${totalItems})`}</LocalizedClientLink>
+            aria-label={`Shopping cart with ${totalItems} items`}
+          >
+            <ShoppingBagIcon className="w-6 h-6 text-gray-700" />
+            <CartBadge count={totalItems} />
+            {/* Mobile: Show text on larger screens */}
+            <span className="hidden sm:inline-block ml-2 text-sm font-medium text-gray-700">
+              Cart ({totalItems})
+            </span>
+          </LocalizedClientLink>
         </PopoverButton>
         <Transition
           show={cartDropdownOpen}
