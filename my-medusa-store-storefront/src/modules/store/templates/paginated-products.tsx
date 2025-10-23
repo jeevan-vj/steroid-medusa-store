@@ -23,6 +23,10 @@ export default async function PaginatedProducts({
   productsIds,
   countryCode,
   viewMode = "grid",
+  selectedCategories = [],
+  selectedCollections = [],
+  priceRange = { min: 0, max: 999 },
+  inStock = null,
 }: {
   sortBy?: SortOptions
   page: number
@@ -31,6 +35,10 @@ export default async function PaginatedProducts({
   productsIds?: string[]
   countryCode: string
   viewMode?: "grid" | "list"
+  selectedCategories?: string[]
+  selectedCollections?: string[]
+  priceRange?: { min: number; max: number }
+  inStock?: boolean | null
 }) {
   const queryParams: PaginatedProductsParams = {
     limit: 12,
@@ -65,6 +73,10 @@ export default async function PaginatedProducts({
     queryParams,
     sortBy,
     countryCode,
+    selectedCategories,
+    selectedCollections,
+    priceRange,
+    inStock,
   })
 
   const totalPages = Math.ceil(count / PRODUCT_LIMIT)

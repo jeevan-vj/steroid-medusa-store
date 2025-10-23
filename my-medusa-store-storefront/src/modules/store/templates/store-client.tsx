@@ -19,6 +19,15 @@ type StoreClientProps = {
   countryCode: string
   categories: any[]
   collections: any[]
+  selectedCategories: string[]
+  selectedCollections: string[]
+  priceRange: { min: number; max: number }
+  inStock: boolean | null
+  onCategoryChange: (categoryId: string) => void
+  onCollectionChange: (collectionId: string) => void
+  onPriceChange: (range: { min: number; max: number }) => void
+  onAvailabilityChange: (stock: boolean | null) => void
+  onClearAllFilters: () => void
 }
 
 const StoreClient = ({
@@ -27,6 +36,15 @@ const StoreClient = ({
   countryCode,
   categories,
   collections,
+  selectedCategories,
+  selectedCollections,
+  priceRange,
+  inStock,
+  onCategoryChange,
+  onCollectionChange,
+  onPriceChange,
+  onAvailabilityChange,
+  onClearAllFilters,
 }: StoreClientProps) => {
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -36,12 +54,6 @@ const StoreClient = ({
   const [productStyle, setProductStyle] = useState<"grid" | "list">("grid")
   const [productSidebar, setProductSidebar] = useState(false)
   const [stickyMenu, setStickyMenu] = useState(false)
-
-  // Filter states
-  const [selectedCategories, setSelectedCategories] = useState<string[]>([])
-  const [selectedCollections, setSelectedCollections] = useState<string[]>([])
-  const [priceRange, setPriceRange] = useState({ min: 0, max: 999 })
-  const [inStock, setInStock] = useState<boolean | null>(null)
 
   // Handle sticky menu
   const handleStickyMenu = () => {
@@ -70,38 +82,6 @@ const StoreClient = ({
       document.removeEventListener("mousedown", handleClickOutside)
     }
   }, [productSidebar])
-
-  // Filter handlers
-  const handleCategoryChange = (categoryId: string) => {
-    setSelectedCategories(prev => 
-      prev.includes(categoryId) 
-        ? prev.filter(id => id !== categoryId)
-        : [...prev, categoryId]
-    )
-  }
-
-  const handleCollectionChange = (collectionId: string) => {
-    setSelectedCollections(prev => 
-      prev.includes(collectionId) 
-        ? prev.filter(id => id !== collectionId)
-        : [...prev, collectionId]
-    )
-  }
-
-  const handlePriceChange = (range: { min: number; max: number }) => {
-    setPriceRange(range)
-  }
-
-  const handleAvailabilityChange = (stock: boolean | null) => {
-    setInStock(stock)
-  }
-
-  const clearAllFilters = () => {
-    setSelectedCategories([])
-    setSelectedCollections([])
-    setPriceRange({ min: 0, max: 999 })
-    setInStock(null)
-  }
 
   return (
     <div
@@ -151,7 +131,7 @@ const StoreClient = ({
               <p>Filters:</p>
               <button 
                 className="text-blue"
-                onClick={clearAllFilters}
+                onClick={onClearAllFilters}
               >
                 Clear All
               </button>
@@ -162,26 +142,26 @@ const StoreClient = ({
           <CategoryFilter
             categories={categories}
             selectedCategories={selectedCategories}
-            onCategoryChange={handleCategoryChange}
+            onCategoryChange={onCategoryChange}
           />
 
           {/* Collection filter */}
           <CollectionFilter
             collections={collections}
             selectedCollections={selectedCollections}
-            onCollectionChange={handleCollectionChange}
+            onCollectionChange={onCollectionChange}
           />
 
           {/* Price filter */}
           <PriceFilter
             priceRange={priceRange}
-            onPriceChange={handlePriceChange}
+            onPriceChange={onPriceChange}
           />
 
           {/* Availability filter */}
           <AvailabilityFilter
             inStock={inStock}
-            onAvailabilityChange={handleAvailabilityChange}
+            onAvailabilityChange={onAvailabilityChange}
           />
         </div>
       </form>

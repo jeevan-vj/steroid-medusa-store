@@ -94,11 +94,19 @@ export const listProductsWithSort = async ({
   queryParams,
   sortBy = "created_at",
   countryCode,
+  selectedCategories = [],
+  selectedCollections = [],
+  priceRange = { min: 0, max: 999 },
+  inStock = null,
 }: {
   page?: number
   queryParams?: HttpTypes.FindParams & HttpTypes.StoreProductParams
   sortBy?: SortOptions
   countryCode: string
+  selectedCategories?: string[]
+  selectedCollections?: string[]
+  priceRange?: { min: number; max: number }
+  inStock?: boolean | null
 }): Promise<{
   response: { products: HttpTypes.StoreProduct[]; count: number }
   nextPage: number | null
@@ -106,29 +114,70 @@ export const listProductsWithSort = async ({
 }> => {
   const limit = queryParams?.limit || 12
 
+  // Build filter query parameters
+  const filterQueryParams = {
+    ...queryParams,
+    limit: 100,
+  }
+
+  // Add category filters
+  if (selectedCategories.length > 0) {
+    (filterQueryParams as any).category_id = selectedCategories
+  }
+
+  // Add collection filters
+  if (selectedCollections.length > 0) {
+    (filterQueryParams as any).collection_id = selectedCollections
+  }
+
   const {
     response: { products, count },
   } = await listProducts({
     pageParam: 0,
-    queryParams: {
-      ...queryParams,
-      limit: 100,
-    },
+    queryParams: filterQueryParams,
     countryCode,
   })
 
   const sortedProducts = sortProducts(products, sortBy)
 
+  // Apply client-side filtering for price and stock (since Medusa API may not support these)
+  let filteredProducts = sortedProducts
+
+  // Filter by price range
+  if (priceRange.min > 0 || priceRange.max < 999) {
+    filteredProducts = filteredProducts.filter(product => {
+      const calculatedPrice = product.variants?.[0]?.calculated_price
+      if (!calculatedPrice || typeof calculatedPrice !== 'object' || !('cheapestPrice' in calculatedPrice)) return true
+      
+      const cheapestPrice = (calculatedPrice as any).cheapestPrice
+      if (!cheapestPrice) return true
+      
+      const price = cheapestPrice / 100 // Convert from cents
+      return price >= priceRange.min && price <= priceRange.max
+    })
+  }
+
+  // Filter by availability
+  if (inStock !== null) {
+    filteredProducts = filteredProducts.filter(product => {
+      const hasStock = product.variants?.some(variant => 
+        variant.inventory_quantity && variant.inventory_quantity > 0
+      )
+      return inStock ? hasStock : !hasStock
+    })
+  }
+
   const pageParam = (page - 1) * limit
+  const filteredCount = filteredProducts.length
 
-  const nextPage = count > pageParam + limit ? pageParam + limit : null
+  const nextPage = filteredCount > pageParam + limit ? pageParam + limit : null
 
-  const paginatedProducts = sortedProducts.slice(pageParam, pageParam + limit)
+  const paginatedProducts = filteredProducts.slice(pageParam, pageParam + limit)
 
   return {
     response: {
       products: paginatedProducts,
-      count,
+      count: filteredCount,
     },
     nextPage,
     queryParams,
