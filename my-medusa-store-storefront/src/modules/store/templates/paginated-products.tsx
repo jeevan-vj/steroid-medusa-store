@@ -125,13 +125,13 @@ export default async function PaginatedProducts({
         }
         data-testid="products-list"
       >
-        {filteredProducts.map((p) => {
+        {filteredProducts.map((p, index) => {
           return (
             <li key={p.id}>
               {viewMode === "grid" ? (
-                <ProductPreview product={p} region={region} />
+                <ProductPreview product={p} region={region} index={index} />
               ) : (
-                <ProductListItem product={p} region={region} />
+                <ProductListItem product={p} region={region} index={index} />
               )}
             </li>
           )
