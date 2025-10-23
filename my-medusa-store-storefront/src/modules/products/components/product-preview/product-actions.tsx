@@ -16,6 +16,7 @@ export default function ProductActions({
 }: ProductActionsProps) {
   const [isAdding, setIsAdding] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [success, setSuccess] = useState(false)
   const router = useRouter()
   const params = useParams()
   const countryCode = params.countryCode as string
@@ -25,15 +26,22 @@ export default function ProductActions({
 
     setIsAdding(true)
     setError(null)
+    setSuccess(false)
+    
     try {
       await addToCart({
         variantId: product.variants[0].id,
         quantity: 1,
         countryCode,
       })
+      
+      // Show success feedback
+      setSuccess(true)
+      setTimeout(() => setSuccess(false), 2000)
     } catch (error: any) {
       console.error("Error adding to cart:", error)
       setError(error.message || "Failed to add item to cart")
+      setTimeout(() => setError(null), 3000)
     } finally {
       setIsAdding(false)
     }
@@ -53,9 +61,16 @@ export default function ProductActions({
 
   return (
     <div className="absolute left-0 bottom-0 translate-y-full w-full flex flex-col items-center gap-2.5 pb-5 ease-linear duration-200 group-hover:translate-y-0">
+      {/* Success Message */}
+      {success && (
+        <div className="w-full bg-green-50 border border-green-200 rounded-[5px] p-2 text-green-600 text-xs text-center animate-pulse">
+          ✓ Added to cart!
+        </div>
+      )}
+      
       {/* Error Message */}
       {error && (
-        <div className="w-full bg-red-50 border border-red-200 rounded-[5px] p-2 text-red-600 text-xs text-center">
+        <div className="w-full bg-red-50 border border-red-200 rounded-[5px] p-2 text-red-600 text-xs text-center animate-pulse">
           {error}
         </div>
       )}
@@ -65,7 +80,7 @@ export default function ProductActions({
         <button
           onClick={handleQuickView}
           aria-label="button for quick view"
-          className="flex items-center justify-center w-9 h-9 rounded-[5px] shadow-1 ease-out duration-200 text-dark bg-white hover:text-blue"
+          className="flex items-center justify-center w-9 h-9 rounded-[5px] shadow-1 ease-out duration-200 text-dark bg-white hover:text-blue hover:scale-105 transition-transform"
         >
           <svg
             className="fill-current"
@@ -94,16 +109,22 @@ export default function ProductActions({
         <button
           onClick={handleAddToCart}
           disabled={isAdding}
-          className="inline-flex font-medium text-custom-sm py-[7px] px-5 rounded-[5px] bg-blue text-white ease-out duration-200 hover:bg-blue-dark disabled:opacity-50"
+          className={`inline-flex font-medium text-custom-sm py-[7px] px-5 rounded-[5px] ease-out duration-200 transition-all ${
+            success 
+              ? "bg-green-500 text-white" 
+              : isAdding 
+                ? "bg-blue-dark text-white" 
+                : "bg-blue text-white hover:bg-blue-dark hover:scale-105"
+          } disabled:opacity-50 disabled:cursor-not-allowed`}
         >
-          {isAdding ? "Adding..." : "Add to cart"}
+          {success ? "✓ Added!" : isAdding ? "Adding..." : "Add to cart"}
         </button>
 
         {/* Wishlist Button */}
         <button
           onClick={handleAddToWishlist}
           aria-label="button for favorite select"
-          className="flex items-center justify-center w-9 h-9 rounded-[5px] shadow-1 ease-out duration-200 text-dark bg-white hover:text-blue"
+          className="flex items-center justify-center w-9 h-9 rounded-[5px] shadow-1 ease-out duration-200 text-dark bg-white hover:text-blue hover:scale-105 transition-transform"
         >
           <svg
             className="fill-current"

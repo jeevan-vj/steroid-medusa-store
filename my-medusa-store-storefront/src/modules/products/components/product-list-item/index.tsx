@@ -33,7 +33,7 @@ const ProductListItem = ({ product, region }: ProductListItemProps) => {
           </Link>
           
           {/* Product Actions Overlay */}
-          <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 transition-all duration-200 flex items-center justify-center">
+          <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 transition-all duration-200 flex items-center justify-center opacity-0 group-hover:opacity-100">
             <ProductActions product={product} region={region} />
           </div>
         </div>
