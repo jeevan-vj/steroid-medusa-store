@@ -22,6 +22,11 @@
     position: relative;
     z-index: 1;
   }
+
+  /* Add top padding to main content to clear fixed header */
+  .content-container {
+    padding-top: 8rem; /* Adjust based on header height */
+  }
 }
 
 @layer utilities {

@@ -298,6 +298,10 @@ export default async function importProduct({ container }: ExecArgs) {
                 },
                 prices: [
                   {
+                    amount: prices.nzd,
+                    currency_code: "nzd",
+                  },
+                  {
                     amount: prices.eur,
                     currency_code: "eur",
                   },

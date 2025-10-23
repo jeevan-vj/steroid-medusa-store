@@ -73,7 +73,7 @@ export default function CategoryTemplate({
 
       {/* Products Section */}
       <div
-        className="flex flex-col small:flex-row small:items-start py-6 content-container"
+        className="flex flex-col small:flex-row small:items-start py-6 content-container pt-32"
         data-testid="category-container"
       >
         <RefinementList sortBy={sort} data-testid="sort-by-container" />

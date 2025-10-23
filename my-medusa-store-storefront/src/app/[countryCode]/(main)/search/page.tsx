@@ -26,7 +26,7 @@ export default async function SearchPage({ searchParams, params }: SearchPagePro
 
   if (!q) {
     return (
-      <div className="content-container py-6">
+      <div className="content-container py-6 pt-32">
         <div className="text-center">
           <h1 className="text-2xl font-bold mb-4">Search Products</h1>
           <p className="text-gray-600">Enter a search term to find products</p>
@@ -36,7 +36,7 @@ export default async function SearchPage({ searchParams, params }: SearchPagePro
   }
 
   return (
-    <div className="content-container py-6">
+    <div className="content-container py-6 pt-32">
       <div className="mb-8">
         <h1 className="text-2xl font-bold mb-2">
           Search Results for "{q}"

@@ -356,6 +356,10 @@ async function importSingleProduct(
                 },
                 prices: [
                   {
+                    amount: prices.nzd,
+                    currency_code: "nzd",
+                  },
+                  {
                     amount: prices.eur,
                     currency_code: "eur",
                   },
