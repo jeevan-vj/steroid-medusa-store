@@ -1,3 +1,5 @@
+"use client"
+
 import { getProductPrice } from "@lib/util/get-product-price"
 import { HttpTypes } from "@medusajs/types"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
@@ -5,7 +7,7 @@ import ProductActions from "./product-actions"
 import Image from "next/image"
 import RevealAnimation from "@modules/common/components/reveal-animation"
 
-export default async function ProductPreview({
+export default function ProductPreview({
   product,
   isFeatured,
   region,
@@ -21,8 +23,8 @@ export default async function ProductPreview({
   })
 
   // Calculate rating display (placeholder for now, can be linked to actual reviews)
-  const rating = 5
-  const reviewCount = Math.floor(Math.random() * 50) + 10
+  const rating = product.metadata?.rating || 5
+  const reviewCount = product.metadata?.review_count || 32
 
   return (
     <RevealAnimation index={index}>

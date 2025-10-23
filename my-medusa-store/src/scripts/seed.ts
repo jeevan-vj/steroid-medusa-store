@@ -516,59 +516,66 @@ export default async function seedDemoData({ container }: ExecArgs) {
     input: {
       product_categories: [
         {
-          name: "Televisions",
-          handle: "televisions",
+          name: "Injectable Steroids",
+          handle: "injectable-steroids",
           is_active: true,
           metadata: {
             image: "/images/categories/categories-01.png",
+            description: "Injectable anabolic steroids for muscle growth and performance enhancement",
           },
         },
         {
-          name: "Laptop & PC",
-          handle: "laptop-pc",
+          name: "Oral Steroids",
+          handle: "oral-steroids",
           is_active: true,
           metadata: {
             image: "/images/categories/categories-02.png",
+            description: "Oral anabolic steroids in tablet or capsule form",
           },
         },
         {
-          name: "Mobile & Tablets",
-          handle: "mobile-tablets",
+          name: "PCT",
+          handle: "pct",
           is_active: true,
           metadata: {
             image: "/images/categories/categories-03.png",
+            description: "Post Cycle Therapy products to restore natural hormone production",
           },
         },
         {
-          name: "Games & Videos",
-          handle: "games-videos",
+          name: "Fat Burners",
+          handle: "fat-burners",
           is_active: true,
           metadata: {
             image: "/images/categories/categories-04.png",
+            description: "Weight loss and fat burning supplements",
           },
         },
         {
-          name: "Home Appliances",
-          handle: "home-appliances",
+          name: "HGH & Peptides",
+          handle: "hgh-peptides",
           is_active: true,
           metadata: {
             image: "/images/categories/categories-05.png",
+            description: "Human Growth Hormone and peptide supplements",
           },
         },
         {
-          name: "Health & Sports",
-          handle: "health-sports",
+          name: "Sexual Health",
+          handle: "sexual-health",
           is_active: true,
           metadata: {
             image: "/images/categories/categories-06.png",
+            description: "Products for sexual health and performance",
           },
         },
         {
-          name: "Watches",
-          handle: "watches",
+          name: "Ancillaries",
+          handle: "ancillaries",
           is_active: true,
           metadata: {
             image: "/images/categories/categories-07.png",
+            description: "Support supplements and ancillary products",
           },
         },
       ],
@@ -581,7 +588,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
         {
           title: "Medusa T-Shirt",
           category_ids: [
-            categoryResult.find((cat) => cat.name === "Games & Videos")!.id,
+            categoryResult.find((cat) => cat.name === "Oral Steroids")!.id,
           ],
           description:
             "Reimagine the feeling of a classic T-shirt. With our cotton T-shirts, everyday essentials no longer have to be ordinary.",
@@ -800,7 +807,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
         {
           title: "Medusa Sweatshirt",
           category_ids: [
-            categoryResult.find((cat) => cat.name === "Home Appliances")!.id,
+            categoryResult.find((cat) => cat.name === "Injectable Steroids")!.id,
           ],
           description:
             "Reimagine the feeling of a classic sweatshirt. With our cotton sweatshirt, everyday essentials no longer have to be ordinary.",
@@ -917,7 +924,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
         {
           title: "Medusa Sweatpants",
           category_ids: [
-            categoryResult.find((cat) => cat.name === "Mobile & Tablets")!.id,
+            categoryResult.find((cat) => cat.name === "PCT")!.id,
           ],
           description:
             "Reimagine the feeling of classic sweatpants. With our cotton sweatpants, everyday essentials no longer have to be ordinary.",
@@ -1034,7 +1041,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
         {
           title: "Medusa Shorts",
           category_ids: [
-            categoryResult.find((cat) => cat.name === "Watches")!.id,
+            categoryResult.find((cat) => cat.name === "Fat Burners")!.id,
           ],
           description:
             "Reimagine the feeling of classic shorts. With our cotton shorts, everyday essentials no longer have to be ordinary.",

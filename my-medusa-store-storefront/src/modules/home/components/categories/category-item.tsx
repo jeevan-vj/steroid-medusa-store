@@ -6,20 +6,20 @@ type CategoryItemProps = {
   category: HttpTypes.StoreProductCategory
 }
 
-// Map category names to image files (matching reference site)
+// Map category names to image files
 const categoryImageMap: Record<string, string> = {
-  "televisions": "/images/categories/categories-01.png",
-  "laptop-pc": "/images/categories/categories-02.png",
-  "laptop & pc": "/images/categories/categories-02.png",
-  "mobile-tablets": "/images/categories/categories-03.png",
-  "mobile & tablets": "/images/categories/categories-03.png",
-  "games-videos": "/images/categories/categories-04.png",
-  "games & videos": "/images/categories/categories-04.png",
-  "home-appliances": "/images/categories/categories-05.png",
-  "home appliances": "/images/categories/categories-05.png",
-  "health-sports": "/images/categories/categories-06.png",
-  "health & sports": "/images/categories/categories-06.png",
-  "watches": "/images/categories/categories-07.png",
+  "injectable-steroids": "/images/categories/categories-01.png",
+  "injectable steroids": "/images/categories/categories-01.png",
+  "oral-steroids": "/images/categories/categories-02.png",
+  "oral steroids": "/images/categories/categories-02.png",
+  "pct": "/images/categories/categories-03.png",
+  "fat-burners": "/images/categories/categories-04.png",
+  "fat burners": "/images/categories/categories-04.png",
+  "hgh-peptides": "/images/categories/categories-05.png",
+  "hgh & peptides": "/images/categories/categories-05.png",
+  "sexual-health": "/images/categories/categories-06.png",
+  "sexual health": "/images/categories/categories-06.png",
+  "ancillaries": "/images/categories/categories-07.png",
 }
 
 const CategoryItem = ({ category }: CategoryItemProps) => {

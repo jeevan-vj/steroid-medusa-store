@@ -278,6 +278,8 @@ export default async function importProduct({ container }: ExecArgs) {
               ...scrapedProduct.metadata,
               source_url: productUrl,
               imported_at: new Date().toISOString(),
+              rating: 5, // Default rating, can be scraped from source later
+              review_count: 32, // Default review count to avoid hydration issues
             },
             // Define options for the product
             options: [
