@@ -6,6 +6,7 @@ import { HttpTypes } from "@medusajs/types"
 import { SortOptions } from "@modules/store/components/refinement-list/sort-products"
 import { getAuthHeaders, getCacheOptions } from "./cookies"
 import { getRegion, retrieveRegion } from "./regions"
+import { withCache } from "@lib/util/cache"
 
 export const listProducts = async ({
   pageParam = 1,
@@ -30,59 +31,64 @@ export const listProducts = async ({
   const _pageParam = Math.max(pageParam, 1)
   const offset = _pageParam === 1 ? 0 : (_pageParam - 1) * limit
 
-  let region: HttpTypes.StoreRegion | undefined | null
+  // Create cache key
+  const cacheKey = `products:${countryCode || regionId}:${_pageParam}:${JSON.stringify(queryParams)}`
 
-  if (countryCode) {
-    region = await getRegion(countryCode)
-  } else {
-    region = await retrieveRegion(regionId!)
-  }
+  return withCache(cacheKey, async () => {
+    let region: HttpTypes.StoreRegion | undefined | null
 
-  if (!region) {
-    return {
-      response: { products: [], count: 0 },
-      nextPage: null,
+    if (countryCode) {
+      region = await getRegion(countryCode)
+    } else {
+      region = await retrieveRegion(regionId!)
     }
-  }
 
-  const headers = {
-    ...(await getAuthHeaders()),
-  }
-
-  const next = {
-    ...(await getCacheOptions("products")),
-  }
-
-  return sdk.client
-    .fetch<{ products: HttpTypes.StoreProduct[]; count: number }>(
-      `/store/products`,
-      {
-        method: "GET",
-        query: {
-          limit,
-          offset,
-          region_id: region?.id,
-          fields:
-            "*variants.calculated_price,+variants.inventory_quantity,+metadata,+tags",
-          ...queryParams,
-        },
-        headers,
-        next,
-        cache: "force-cache",
-      }
-    )
-    .then(({ products, count }) => {
-      const nextPage = count > offset + limit ? pageParam + 1 : null
-
+    if (!region) {
       return {
-        response: {
-          products,
-          count,
-        },
-        nextPage: nextPage,
-        queryParams,
+        response: { products: [], count: 0 },
+        nextPage: null,
       }
-    })
+    }
+
+    const headers = {
+      ...(await getAuthHeaders()),
+    }
+
+    const next = {
+      ...(await getCacheOptions("products")),
+    }
+
+    const result = await sdk.client
+      .fetch<{ products: HttpTypes.StoreProduct[]; count: number }>(
+        `/store/products`,
+        {
+          method: "GET",
+          query: {
+            limit,
+            offset,
+            region_id: region?.id,
+            fields:
+              "id,title,handle,thumbnail,description,variants.id,variants.calculated_price,variants.inventory_quantity,metadata,tags",
+            ...queryParams,
+          },
+          headers,
+          next,
+          cache: "force-cache",
+        }
+      )
+
+    const { products, count } = result
+    const nextPage = count > offset + limit ? pageParam + 1 : null
+
+    return {
+      response: {
+        products,
+        count,
+      },
+      nextPage: nextPage,
+      queryParams,
+    }
+  }, 300000) // 5 minutes cache
 }
 
 /**
@@ -134,7 +140,10 @@ export const listProductsWithSort = async ({
     response: { products, count },
   } = await listProducts({
     pageParam: 0,
-    queryParams: filterQueryParams,
+    queryParams: {
+      ...filterQueryParams,
+      fields: "id,title,handle,thumbnail,description,variants.id,variants.calculated_price,variants.inventory_quantity,metadata,tags"
+    },
     countryCode,
   })
 

@@ -3,6 +3,7 @@
 import { sdk } from "@lib/config"
 import { HttpTypes } from "@medusajs/types"
 import { getCacheOptions } from "./cookies"
+import { withCache } from "@lib/util/cache"
 
 export const retrieveCollection = async (id: string) => {
   const next = {
@@ -23,23 +24,28 @@ export const retrieveCollection = async (id: string) => {
 export const listCollections = async (
   queryParams: Record<string, string> = {}
 ): Promise<{ collections: HttpTypes.StoreCollection[]; count: number }> => {
-  const next = {
-    ...(await getCacheOptions("collections")),
-  }
+  const cacheKey = `collections:${JSON.stringify(queryParams)}`
+  
+  return withCache(cacheKey, async () => {
+    const next = {
+      ...(await getCacheOptions("collections")),
+    }
 
-  queryParams.limit = queryParams.limit || "100"
-  queryParams.offset = queryParams.offset || "0"
+    queryParams.limit = queryParams.limit || "100"
+    queryParams.offset = queryParams.offset || "0"
 
-  return sdk.client
-    .fetch<{ collections: HttpTypes.StoreCollection[]; count: number }>(
-      "/store/collections",
-      {
-        query: queryParams,
-        next,
-        cache: "force-cache",
-      }
-    )
-    .then(({ collections }) => ({ collections, count: collections.length }))
+    const result = await sdk.client
+      .fetch<{ collections: HttpTypes.StoreCollection[]; count: number }>(
+        "/store/collections",
+        {
+          query: queryParams,
+          next,
+          cache: "force-cache",
+        }
+      )
+    
+    return { collections: result.collections, count: result.collections.length }
+  }, 600000) // 10 minutes cache
 }
 
 export const getCollectionByHandle = async (

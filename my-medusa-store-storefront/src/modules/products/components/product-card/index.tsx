@@ -6,10 +6,10 @@ import { addToCart } from "@lib/data/cart"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import Thumbnail from "../thumbnail"
 import Image from "next/image"
-import { useState, useEffect } from "react"
+import { useState, useEffect, memo } from "react"
 import { useParams, useRouter } from "next/navigation"
 
-export default function ProductCard({
+const ProductCard = memo(function ProductCard({
   product,
   region,
 }: {
@@ -236,4 +236,9 @@ export default function ProductCard({
       </div>
     </div>
   )
-}
+}, (prevProps, nextProps) => {
+  return prevProps.product.id === nextProps.product.id &&
+         prevProps.region.id === nextProps.region.id
+})
+
+export default ProductCard

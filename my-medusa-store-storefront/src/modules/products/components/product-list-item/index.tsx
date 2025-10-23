@@ -4,8 +4,10 @@ import { HttpTypes } from "@medusajs/types"
 import { getProductPrice } from "@lib/util/get-product-price"
 import { useParams } from "next/navigation"
 import Link from "next/link"
+import Image from "next/image"
 import ProductActions from "@modules/products/components/product-preview/product-actions"
 import RevealAnimation from "@modules/common/components/reveal-animation"
+import { memo } from "react"
 
 type ProductListItemProps = {
   product: HttpTypes.StoreProduct
@@ -13,7 +15,7 @@ type ProductListItemProps = {
   index?: number
 }
 
-const ProductListItem = ({ product, region, index = 0 }: ProductListItemProps) => {
+const ProductListItem = memo(({ product, region, index = 0 }: ProductListItemProps) => {
   const params = useParams()
   const countryCode = params.countryCode as string
 
@@ -28,10 +30,16 @@ const ProductListItem = ({ product, region, index = 0 }: ProductListItemProps) =
           {/* Product Image */}
           <div className="relative w-full sm:w-48 h-48 sm:h-48 flex-shrink-0">
             <Link href={`/${countryCode}/products/${product.handle}`}>
-              <img
+              <Image
                 src={product.thumbnail || "/images/product-placeholder.png"}
                 alt={product.title}
-                className="w-full h-full object-cover"
+                fill
+                className="object-cover"
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 384px"
+                priority={index < 4}
+                loading={index < 4 ? "eager" : "lazy"}
+                placeholder="blur"
+                blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCdABmX/9k="
               />
             </Link>
             
@@ -102,6 +110,10 @@ const ProductListItem = ({ product, region, index = 0 }: ProductListItemProps) =
       </div>
     </RevealAnimation>
   )
-}
+}, (prevProps, nextProps) => {
+  return prevProps.product.id === nextProps.product.id &&
+         prevProps.region.id === nextProps.region.id &&
+         prevProps.index === nextProps.index
+})
 
 export default ProductListItem
