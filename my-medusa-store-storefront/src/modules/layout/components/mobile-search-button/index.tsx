@@ -51,3 +51,4 @@ const MobileSearchButton: React.FC<MobileSearchButtonProps> = ({ region }) => {
 }
 
 export default MobileSearchButton
+

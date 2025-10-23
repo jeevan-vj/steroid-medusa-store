@@ -56,3 +56,4 @@ export const searchProducts = async ({
     return { products: [], count: 0, query }
   }
 }
+
