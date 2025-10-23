@@ -14,13 +14,17 @@ type ProductDetailProps = {
 
 const ProductDetail = ({ product, region }: ProductDetailProps) => {
   const [previewImg, setPreviewImg] = useState(0)
-  const [activeColor, setActiveColor] = useState("blue")
   const [quantity, setQuantity] = useState(1)
   const [isAddingToCart, setIsAddingToCart] = useState(false)
   const [isWishlisted, setIsWishlisted] = useState(false)
   const router = useRouter()
 
-  const colors = ["red", "blue", "orange", "pink", "purple"]
+  // Get color options from actual product data
+  const colorOption = product.options?.find(option => 
+    option.title?.toLowerCase().includes('color') || 
+    option.title?.toLowerCase().includes('colour')
+  )
+  const colors = colorOption?.values?.map(v => v.value) || []
 
   // Get product images
   const images = product.images || []
@@ -82,7 +86,7 @@ const ProductDetail = ({ product, region }: ProductDetailProps) => {
   }
 
   return (
-    <section className="overflow-hidden relative pb-20 pt-24 lg:pt-32 xl:pt-40" style={{ zIndex: 1 }}>
+    <section className="overflow-hidden relative pb-20 pt-32 lg:pt-40 xl:pt-48" style={{ zIndex: 1 }}>
       <div className="max-w-[1170px] w-full mx-auto px-4 sm:px-8 xl:px-0">
         <div className="flex flex-col lg:flex-row gap-7.5 xl:gap-17.5">
           {/* Product Images */}
@@ -278,42 +282,39 @@ const ProductDetail = ({ product, region }: ProductDetailProps) => {
 
             <form onSubmit={(e) => e.preventDefault()}>
               <div className="flex flex-col gap-4.5 border-y border-gray-3 mt-7.5 mb-9 py-9">
-                {/* Color Selection */}
-                <div className="flex items-center gap-4">
-                  <div className="min-w-[65px]">
-                    <h4 className="font-medium text-dark">Color:</h4>
-                  </div>
+                {/* Color Selection - Only show if product has color options */}
+                {colors.length > 0 && (
+                  <div className="flex items-center gap-4">
+                    <div className="min-w-[65px]">
+                      <h4 className="font-medium text-dark">{colorOption?.title || 'Color'}:</h4>
+                    </div>
 
-                  <div className="flex items-center gap-2.5">
-                    {colors.map((color, key) => (
-                      <label
-                        key={key}
-                        htmlFor={color}
-                        className="cursor-pointer select-none flex items-center"
-                      >
-                        <div className="relative">
-                          <input
-                            type="radio"
-                            name="color"
-                            id={color}
-                            className="sr-only"
-                            onChange={() => setActiveColor(color)}
-                            aria-label={`Select ${color} color`}
-                          />
-                          <div
-                            className={`flex items-center justify-center w-5.5 h-5.5 rounded-full border-2 ${
-                              activeColor === color ? "border-blue" : "border-transparent"
-                            }`}
-                          >
-                            <span
-                              className={`block w-3 h-3 rounded-full bg-${color === 'red' ? 'red' : color === 'blue' ? 'blue' : color === 'orange' ? 'orange' : color === 'pink' ? 'pink' : 'purple'}-500`}
-                            ></span>
+                    <div className="flex items-center gap-2.5">
+                      {colors.map((color, key) => (
+                        <label
+                          key={key}
+                          htmlFor={color}
+                          className="cursor-pointer select-none flex items-center"
+                        >
+                          <div className="relative">
+                            <input
+                              type="radio"
+                              name="color"
+                              id={color}
+                              className="sr-only"
+                              aria-label={`Select ${color} color`}
+                            />
+                            <div className="flex items-center justify-center w-5.5 h-5.5 rounded-full border-2 border-gray-300 hover:border-blue-500">
+                              <span className="block w-3 h-3 rounded-full bg-gray-200 text-xs flex items-center justify-center text-gray-600">
+                                {color}
+                              </span>
+                            </div>
                           </div>
-                        </div>
-                      </label>
-                    ))}
+                        </label>
+                      ))}
+                    </div>
                   </div>
-                </div>
+                )}
               </div>
 
               <div className="flex flex-wrap items-center gap-4.5">

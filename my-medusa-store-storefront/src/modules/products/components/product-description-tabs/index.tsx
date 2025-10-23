@@ -123,7 +123,7 @@ const ProductDescriptionTabs = ({ product }: ProductDescriptionTabsProps) => {
               </div>
               <div className="w-full">
                 <p className="text-sm sm:text-base text-dark">
-                  {product.metadata?.brand || "Medusa"}
+                  {product.metadata?.brand || "Steroid Hub"}
                 </p>
               </div>
             </div>
