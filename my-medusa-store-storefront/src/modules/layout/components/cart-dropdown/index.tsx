@@ -85,15 +85,18 @@ const CartDropdown = ({
       <Popover className="relative h-full">
         <PopoverButton className="h-full">
           <LocalizedClientLink
-            className="relative p-2 hover:bg-gray-100 rounded-lg transition-all duration-200 hover:scale-105"
+            className="flex items-center gap-2 p-2 hover:bg-gray-100 rounded-lg transition-all duration-200 hover:scale-105"
             href="/cart"
             data-testid="nav-cart-link"
             aria-label={`Shopping cart with ${totalItems} items`}
           >
-            <ShoppingBagIcon className="w-6 h-6 text-gray-700" />
-            <CartBadge count={totalItems} />
+            {/* Icon with badge wrapper */}
+            <span className="relative inline-block">
+              <ShoppingBagIcon className="w-6 h-6 text-gray-700" />
+              <CartBadge count={totalItems} />
+            </span>
             {/* Mobile: Show text on larger screens */}
-            <span className="hidden sm:inline-block ml-2 text-sm font-medium text-gray-700">
+            <span className="hidden sm:inline-block text-sm font-medium text-gray-700">
               Cart ({totalItems})
             </span>
           </LocalizedClientLink>
