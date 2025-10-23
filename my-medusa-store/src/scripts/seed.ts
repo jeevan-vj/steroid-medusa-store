@@ -63,6 +63,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
   const storeModuleService = container.resolve(Modules.STORE);
 
   const countries = ["gb", "de", "dk", "se", "fr", "es", "it"];
+  const nzCountries = ["nz"];
 
   logger.info("Seeding store data...");
   const [store] = await storeModuleService.listStores();
@@ -91,8 +92,11 @@ export default async function seedDemoData({ container }: ExecArgs) {
       store_id: store.id,
       supported_currencies: [
         {
-          currency_code: "eur",
+          currency_code: "nzd",
           is_default: true,
+        },
+        {
+          currency_code: "eur",
         },
         {
           currency_code: "usd",
@@ -114,6 +118,12 @@ export default async function seedDemoData({ container }: ExecArgs) {
     input: {
       regions: [
         {
+          name: "New Zealand",
+          currency_code: "nzd",
+          countries: nzCountries,
+          payment_providers: ["pp_system_default"],
+        },
+        {
           name: "Europe",
           currency_code: "eur",
           countries,
@@ -122,12 +132,13 @@ export default async function seedDemoData({ container }: ExecArgs) {
       ],
     },
   });
-  const region = regionResult[0];
+  const nzRegion = regionResult[0];
+  const region = regionResult[1];
   logger.info("Finished seeding regions.");
 
   logger.info("Seeding tax regions...");
   await createTaxRegionsWorkflow(container).run({
-    input: countries.map((country_code) => ({
+    input: [...nzCountries, ...countries].map((country_code) => ({
       country_code,
       provider_id: "tp_system",
     })),
@@ -141,6 +152,14 @@ export default async function seedDemoData({ container }: ExecArgs) {
     input: {
       locations: [
         {
+          name: "New Zealand Warehouse",
+          address: {
+            city: "Auckland",
+            country_code: "NZ",
+            address_1: "",
+          },
+        },
+        {
           name: "European Warehouse",
           address: {
             city: "Copenhagen",
@@ -151,14 +170,24 @@ export default async function seedDemoData({ container }: ExecArgs) {
       ],
     },
   });
-  const stockLocation = stockLocationResult[0];
+  const nzStockLocation = stockLocationResult[0];
+  const stockLocation = stockLocationResult[1];
 
   await updateStoresWorkflow(container).run({
     input: {
       selector: { id: store.id },
       update: {
-        default_location_id: stockLocation.id,
+        default_location_id: nzStockLocation.id,
       },
+    },
+  });
+
+  await link.create({
+    [Modules.STOCK_LOCATION]: {
+      stock_location_id: nzStockLocation.id,
+    },
+    [Modules.FULFILLMENT]: {
+      fulfillment_provider_id: "manual_manual",
     },
   });
 
@@ -191,6 +220,31 @@ export default async function seedDemoData({ container }: ExecArgs) {
       });
     shippingProfile = shippingProfileResult[0];
   }
+
+  const nzFulfillmentSet = await fulfillmentModuleService.createFulfillmentSets({
+    name: "New Zealand Warehouse delivery",
+    type: "shipping",
+    service_zones: [
+      {
+        name: "New Zealand",
+        geo_zones: [
+          {
+            country_code: "nz",
+            type: "country",
+          },
+        ],
+      },
+    ],
+  });
+
+  await link.create({
+    [Modules.STOCK_LOCATION]: {
+      stock_location_id: nzStockLocation.id,
+    },
+    [Modules.FULFILLMENT]: {
+      fulfillment_set_id: nzFulfillmentSet.id,
+    },
+  });
 
   const fulfillmentSet = await fulfillmentModuleService.createFulfillmentSets({
     name: "European Warehouse delivery",
@@ -244,7 +298,91 @@ export default async function seedDemoData({ container }: ExecArgs) {
   await createShippingOptionsWorkflow(container).run({
     input: [
       {
-        name: "Standard Shipping",
+        name: "NZ Standard Shipping",
+        price_type: "flat",
+        provider_id: "manual_manual",
+        service_zone_id: nzFulfillmentSet.service_zones[0].id,
+        shipping_profile_id: shippingProfile.id,
+        type: {
+          label: "Standard",
+          description: "Ship in 2-3 days.",
+          code: "standard",
+        },
+        prices: [
+          {
+            currency_code: "nzd",
+            amount: 10,
+          },
+          {
+            currency_code: "usd",
+            amount: 10,
+          },
+          {
+            currency_code: "eur",
+            amount: 10,
+          },
+          {
+            region_id: nzRegion.id,
+            amount: 10,
+          },
+        ],
+        rules: [
+          {
+            attribute: "enabled_in_store",
+            value: "true",
+            operator: "eq",
+          },
+          {
+            attribute: "is_return",
+            value: "false",
+            operator: "eq",
+          },
+        ],
+      },
+      {
+        name: "NZ Express Shipping",
+        price_type: "flat",
+        provider_id: "manual_manual",
+        service_zone_id: nzFulfillmentSet.service_zones[0].id,
+        shipping_profile_id: shippingProfile.id,
+        type: {
+          label: "Express",
+          description: "Ship in 24 hours.",
+          code: "express",
+        },
+        prices: [
+          {
+            currency_code: "nzd",
+            amount: 20,
+          },
+          {
+            currency_code: "usd",
+            amount: 20,
+          },
+          {
+            currency_code: "eur",
+            amount: 20,
+          },
+          {
+            region_id: nzRegion.id,
+            amount: 20,
+          },
+        ],
+        rules: [
+          {
+            attribute: "enabled_in_store",
+            value: "true",
+            operator: "eq",
+          },
+          {
+            attribute: "is_return",
+            value: "false",
+            operator: "eq",
+          },
+        ],
+      },
+      {
+        name: "EU Standard Shipping",
         price_type: "flat",
         provider_id: "manual_manual",
         service_zone_id: fulfillmentSet.service_zones[0].id,
@@ -255,6 +393,10 @@ export default async function seedDemoData({ container }: ExecArgs) {
           code: "standard",
         },
         prices: [
+          {
+            currency_code: "nzd",
+            amount: 10,
+          },
           {
             currency_code: "usd",
             amount: 10,
@@ -282,7 +424,7 @@ export default async function seedDemoData({ container }: ExecArgs) {
         ],
       },
       {
-        name: "Express Shipping",
+        name: "EU Express Shipping",
         price_type: "flat",
         provider_id: "manual_manual",
         service_zone_id: fulfillmentSet.service_zones[0].id,
@@ -294,16 +436,20 @@ export default async function seedDemoData({ container }: ExecArgs) {
         },
         prices: [
           {
+            currency_code: "nzd",
+            amount: 20,
+          },
+          {
             currency_code: "usd",
-            amount: 10,
+            amount: 20,
           },
           {
             currency_code: "eur",
-            amount: 10,
+            amount: 20,
           },
           {
             region_id: region.id,
-            amount: 10,
+            amount: 20,
           },
         ],
         rules: [
@@ -322,6 +468,13 @@ export default async function seedDemoData({ container }: ExecArgs) {
     ],
   });
   logger.info("Finished seeding fulfillment data.");
+
+  await linkSalesChannelsToStockLocationWorkflow(container).run({
+    input: {
+      id: nzStockLocation.id,
+      add: [defaultSalesChannel[0].id],
+    },
+  });
 
   await linkSalesChannelsToStockLocationWorkflow(container).run({
     input: {
@@ -470,6 +623,10 @@ export default async function seedDemoData({ container }: ExecArgs) {
               },
               prices: [
                 {
+                  amount: 15,
+                  currency_code: "nzd",
+                },
+                {
                   amount: 10,
                   currency_code: "eur",
                 },
@@ -487,6 +644,10 @@ export default async function seedDemoData({ container }: ExecArgs) {
                 Color: "White",
               },
               prices: [
+                {
+                  amount: 15,
+                  currency_code: "nzd",
+                },
                 {
                   amount: 10,
                   currency_code: "eur",
@@ -506,6 +667,10 @@ export default async function seedDemoData({ container }: ExecArgs) {
               },
               prices: [
                 {
+                  amount: 15,
+                  currency_code: "nzd",
+                },
+                {
                   amount: 10,
                   currency_code: "eur",
                 },
@@ -523,6 +688,10 @@ export default async function seedDemoData({ container }: ExecArgs) {
                 Color: "White",
               },
               prices: [
+                {
+                  amount: 15,
+                  currency_code: "nzd",
+                },
                 {
                   amount: 10,
                   currency_code: "eur",
@@ -542,6 +711,10 @@ export default async function seedDemoData({ container }: ExecArgs) {
               },
               prices: [
                 {
+                  amount: 15,
+                  currency_code: "nzd",
+                },
+                {
                   amount: 10,
                   currency_code: "eur",
                 },
@@ -559,6 +732,10 @@ export default async function seedDemoData({ container }: ExecArgs) {
                 Color: "White",
               },
               prices: [
+                {
+                  amount: 15,
+                  currency_code: "nzd",
+                },
                 {
                   amount: 10,
                   currency_code: "eur",
@@ -578,6 +755,10 @@ export default async function seedDemoData({ container }: ExecArgs) {
               },
               prices: [
                 {
+                  amount: 15,
+                  currency_code: "nzd",
+                },
+                {
                   amount: 10,
                   currency_code: "eur",
                 },
@@ -595,6 +776,10 @@ export default async function seedDemoData({ container }: ExecArgs) {
                 Color: "White",
               },
               prices: [
+                {
+                  amount: 15,
+                  currency_code: "nzd",
+                },
                 {
                   amount: 10,
                   currency_code: "eur",
@@ -646,6 +831,10 @@ export default async function seedDemoData({ container }: ExecArgs) {
               },
               prices: [
                 {
+                  amount: 15,
+                  currency_code: "nzd",
+                },
+                {
                   amount: 10,
                   currency_code: "eur",
                 },
@@ -662,6 +851,10 @@ export default async function seedDemoData({ container }: ExecArgs) {
                 Size: "M",
               },
               prices: [
+                {
+                  amount: 15,
+                  currency_code: "nzd",
+                },
                 {
                   amount: 10,
                   currency_code: "eur",
@@ -680,6 +873,10 @@ export default async function seedDemoData({ container }: ExecArgs) {
               },
               prices: [
                 {
+                  amount: 15,
+                  currency_code: "nzd",
+                },
+                {
                   amount: 10,
                   currency_code: "eur",
                 },
@@ -696,6 +893,10 @@ export default async function seedDemoData({ container }: ExecArgs) {
                 Size: "XL",
               },
               prices: [
+                {
+                  amount: 15,
+                  currency_code: "nzd",
+                },
                 {
                   amount: 10,
                   currency_code: "eur",
@@ -747,6 +948,10 @@ export default async function seedDemoData({ container }: ExecArgs) {
               },
               prices: [
                 {
+                  amount: 15,
+                  currency_code: "nzd",
+                },
+                {
                   amount: 10,
                   currency_code: "eur",
                 },
@@ -763,6 +968,10 @@ export default async function seedDemoData({ container }: ExecArgs) {
                 Size: "M",
               },
               prices: [
+                {
+                  amount: 15,
+                  currency_code: "nzd",
+                },
                 {
                   amount: 10,
                   currency_code: "eur",
@@ -781,6 +990,10 @@ export default async function seedDemoData({ container }: ExecArgs) {
               },
               prices: [
                 {
+                  amount: 15,
+                  currency_code: "nzd",
+                },
+                {
                   amount: 10,
                   currency_code: "eur",
                 },
@@ -797,6 +1010,10 @@ export default async function seedDemoData({ container }: ExecArgs) {
                 Size: "XL",
               },
               prices: [
+                {
+                  amount: 15,
+                  currency_code: "nzd",
+                },
                 {
                   amount: 10,
                   currency_code: "eur",
@@ -848,6 +1065,10 @@ export default async function seedDemoData({ container }: ExecArgs) {
               },
               prices: [
                 {
+                  amount: 15,
+                  currency_code: "nzd",
+                },
+                {
                   amount: 10,
                   currency_code: "eur",
                 },
@@ -864,6 +1085,10 @@ export default async function seedDemoData({ container }: ExecArgs) {
                 Size: "M",
               },
               prices: [
+                {
+                  amount: 15,
+                  currency_code: "nzd",
+                },
                 {
                   amount: 10,
                   currency_code: "eur",
@@ -882,6 +1107,10 @@ export default async function seedDemoData({ container }: ExecArgs) {
               },
               prices: [
                 {
+                  amount: 15,
+                  currency_code: "nzd",
+                },
+                {
                   amount: 10,
                   currency_code: "eur",
                 },
@@ -898,6 +1127,10 @@ export default async function seedDemoData({ container }: ExecArgs) {
                 Size: "XL",
               },
               prices: [
+                {
+                  amount: 15,
+                  currency_code: "nzd",
+                },
                 {
                   amount: 10,
                   currency_code: "eur",

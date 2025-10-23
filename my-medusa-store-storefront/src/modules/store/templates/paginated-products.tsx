@@ -23,10 +23,6 @@ export default async function PaginatedProducts({
   productsIds,
   countryCode,
   viewMode = "grid",
-  selectedCategories = [],
-  selectedCollections = [],
-  priceRange = { min: 0, max: 999 },
-  inStock = null,
 }: {
   sortBy?: SortOptions
   page: number
@@ -35,10 +31,6 @@ export default async function PaginatedProducts({
   productsIds?: string[]
   countryCode: string
   viewMode?: "grid" | "list"
-  selectedCategories?: string[]
-  selectedCollections?: string[]
-  priceRange?: { min: number; max: number }
-  inStock?: boolean | null
 }) {
   const queryParams: PaginatedProductsParams = {
     limit: 12,
@@ -75,45 +67,7 @@ export default async function PaginatedProducts({
     countryCode,
   })
 
-  // Apply client-side filtering
-  let filteredProducts = products
-
-  // Filter by categories
-  if (selectedCategories.length > 0) {
-    filteredProducts = filteredProducts.filter(product => 
-      product.categories?.some(category => 
-        selectedCategories.includes(category.id)
-      )
-    )
-  }
-
-  // Filter by collections
-  if (selectedCollections.length > 0) {
-    filteredProducts = filteredProducts.filter(product => 
-      product.collection_id && selectedCollections.includes(product.collection_id)
-    )
-  }
-
-  // Filter by price range
-  filteredProducts = filteredProducts.filter(product => {
-    const { cheapestPrice } = product.variants?.[0]?.calculated_price || {}
-    if (!cheapestPrice) return true
-    
-    const price = cheapestPrice / 100 // Convert from cents
-    return price >= priceRange.min && price <= priceRange.max
-  })
-
-  // Filter by availability
-  if (inStock !== null) {
-    filteredProducts = filteredProducts.filter(product => {
-      const hasStock = product.variants?.some(variant => 
-        variant.inventory_quantity && variant.inventory_quantity > 0
-      )
-      return inStock ? hasStock : !hasStock
-    })
-  }
-
-  const totalPages = Math.ceil(filteredProducts.length / PRODUCT_LIMIT)
+  const totalPages = Math.ceil(count / PRODUCT_LIMIT)
 
   return (
     <>
@@ -125,7 +79,7 @@ export default async function PaginatedProducts({
         }
         data-testid="products-list"
       >
-        {filteredProducts.map((p, index) => {
+        {products.map((p, index) => {
           return (
             <li key={p.id}>
               {viewMode === "grid" ? (
